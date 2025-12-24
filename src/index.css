@@ -1,0 +1,1163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Hide all audio element controls and potential browser default players */
+audio,
+*[data-player],
+*[data-audio],
+*[class*="player"],
+*[class*="audio"],
+*[class*="play"],
+*[class*="pause"],
+*[id*="player"],
+*[id*="audio"],
+*[id*="play"],
+*[id*="pause"],
+.background-music-button {
+  /* Hide everything except our explicit buttons */
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  position: absolute !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+}
+
+/* Only show our explicit buttons */
+.global-voice-button {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: fixed !important;
+  left: auto !important;
+  top: auto !important;
+  right: 2rem !important;
+  bottom: 2rem !important;
+  z-index: 9999 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  width: 3.5rem !important;
+  height: 3.5rem !important;
+  border-radius: 50% !important;
+  padding: 0.875rem !important;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+  color: white !important;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.45), 0 3px 12px rgba(0, 0, 0, 0.15) !important;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  cursor: pointer !important;
+  outline: none !important;
+  overflow: hidden !important;
+  /* 确保按钮始终在右下角 */
+  margin: 0 !important;
+  padding: 0.875rem !important;
+  min-width: auto !important;
+  min-height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  float: none !important;
+  clear: both !important;
+  box-sizing: border-box !important;
+  /* 防止任何可能的定位干扰 */
+  clip-path: none !important;
+  overflow: visible !important;
+  /* 确保不被任何元素遮挡 */
+  isolation: isolate !important;
+  will-change: transform !important;
+}
+
+/* Ensure absolute positioning that overrides any other styles */
+.global-voice-button {
+  bottom: 2rem !important;
+  right: 2rem !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  /* Additional safeguards */
+  margin: 0 !important;
+  padding: 0.875rem !important;
+  min-width: 3.5rem !important;
+  min-height: 3.5rem !important;
+  max-width: none !important;
+  max-height: none !important;
+  float: none !important;
+  clear: both !important;
+  box-sizing: border-box !important;
+}
+
+/* Ensure Header has proper z-index */
+header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 100 !important;
+  /* Prevent any overflow or positioning issues */
+  overflow: visible !important;
+  clip-path: none !important;
+}
+
+/* Ensure nothing in header can interfere with voice button */
+header * {
+  position: relative !important;
+  z-index: auto !important;
+}
+
+/* Explicitly set header content container */
+header .container {
+  position: relative !important;
+  z-index: 101 !important;
+  overflow: visible !important;
+  /* Add some padding to ensure logo area is clear */
+  padding: 1rem 2rem !important;
+}
+
+/* Custom animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  25% {
+    transform: translateY(-20px) translateX(10px);
+  }
+  50% {
+    transform: translateY(-40px) translateX(-10px);
+  }
+  75% {
+    transform: translateY(-20px) translateX(5px);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Custom components */
+.content-card {
+  position: relative;
+  width: min(92%, 26rem);
+  min-height: 80vh;
+  height: 80vh;
+  margin: 10vh auto;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(15px);
+  border-radius: 2rem;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12), 
+              0 3px 12px rgba(0, 0, 0, 0.08), 
+              0 0 0 1px rgba(0, 0, 0, 0.04);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+  max-width: 96vw;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* Responsive adjustments for content card */
+@media (max-width: 480px) {
+  .content-card {
+    width: min(95%, 24rem);
+    min-height: 85vh;
+    height: 85vh;
+    margin: 7.5vh auto;
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .content-card {
+    width: min(75%, 28rem);
+    min-height: 75vh;
+    height: 75vh;
+    margin: 12.5vh auto;
+    padding: 2.5rem;
+  }
+}
+
+.content-card::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(29, 78, 216, 0.05));
+  border-radius: 2rem;
+  z-index: -1;
+}
+
+/* Service page heading */
+.content-card h2 {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1e3a8a;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.03em;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Service page description */
+.content-card p {
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: #4b5563;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.01em;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  max-width: 100%;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* Adjust list gap */
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #93c5fd;
+  border-radius: 0.625rem;
+  padding: 0.875rem 1.25rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.list-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.list-item:hover {
+  transform: translateX(6px) translateY(-2px);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+  border-color: #3b82f6;
+  background: rgba(255, 255, 255, 1);
+}
+
+.list-item:hover::before {
+  left: 100%;
+}
+
+.list-item-icon {
+  color: #3b82f6;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(to right, #3b82f6, #1d4ed8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Service tag */
+.service-tag {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  color: #1e3a8a;
+  padding: 0.875rem 1.75rem;
+  border-radius: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+  border: 1px solid #bfdbfe;
+  transition: all 0.3s ease;
+  margin-bottom: 1.5rem;
+  display: inline-block;
+  text-align: center;
+  line-height: 1.4;
+  opacity: 0.95;
+}
+
+.service-tag:hover {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  box-shadow: 0 5px 16px rgba(59, 130, 246, 0.25);
+  border-color: #93c5fd;
+  transform: translateY(-2px);
+  color: #1e40af;
+}
+
+/* Navigation dots */
+.nav-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.3);
+  transition: all 0.4s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.nav-dot:hover {
+  transform: scale(1.3);
+  background: rgba(59, 130, 246, 0.5);
+}
+
+.nav-dot.active {
+  background: #3b82f6;
+  transform: scale(1.4);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+}
+
+.nav-dot.active::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 1.5rem;
+  height: 1.5rem;
+  background: rgba(59, 130, 246, 0.2);
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Arrow buttons */
+.arrow-button {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #3b82f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #3b82f6;
+}
+
+.arrow-button:hover {
+  background: #3b82f6;
+  color: white;
+  transform: translateY(-50%) scale(1.2);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+  border-color: #2563eb;
+}
+
+.arrow-button:active {
+  transform: translateY(-50%) scale(1.05);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.arrow-button.left {
+  left: 0.5rem;
+}
+
+.arrow-button.right {
+  right: 0.5rem;
+}
+
+/* Responsive arrow buttons */
+@media (min-width: 768px) {
+  .arrow-button {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.5rem;
+  }
+  
+  .arrow-button.left {
+    left: 1rem;
+  }
+  
+  .arrow-button.right {
+    right: 1rem;
+  }
+}
+
+/* Fixed background with multiple layers */
+.fixed-background {
+  position: fixed;
+  inset: 0;
+  background: 
+    /* Base gradient with professional blue gradient palette */
+    linear-gradient(135deg, 
+      rgba(255, 255, 255, 0.98) 0%, 
+      rgba(248, 250, 252, 0.97) 20%, 
+      rgba(241, 245, 249, 0.96) 40%, 
+      rgba(226, 232, 240, 0.95) 60%, 
+      rgba(203, 213, 225, 0.93) 80%, 
+      rgba(148, 163, 184, 0.90) 100%),
+    /* Enhanced accent gradients with corporate color palette */
+    radial-gradient(ellipse at 15% 25%, rgba(51, 65, 85, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 20%, rgba(30, 58, 138, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 85%, rgba(15, 23, 42, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(67, 133, 244, 0.15) 0%, transparent 55%),
+    /* Additional subtle gradient layer for depth */
+    radial-gradient(circle at center, rgba(96, 165, 250, 0.10) 0%, transparent 75%);
+  background-size: 100% 100%, 900px 900px, 1100px 1100px, 700px 700px, 800px 800px, 100% 100%;
+  background-position: center, top left, top right, bottom left, bottom right, center;
+  background-repeat: no-repeat;
+  z-index: -1;
+  overflow: hidden;
+  /* Add depth with perspective */
+  perspective: 3000px;
+  /* Enhanced blend modes for better visual integration */
+  background-blend-mode: overlay, normal, normal, normal, normal, multiply;
+  /* Add subtle texture with modern grid pattern */
+  background-image: 
+    linear-gradient(135deg, 
+      rgba(255, 255, 255, 0.98) 0%, 
+      rgba(248, 250, 252, 0.97) 20%, 
+      rgba(241, 245, 249, 0.96) 40%, 
+      rgba(226, 232, 240, 0.95) 60%, 
+      rgba(203, 213, 225, 0.93) 80%, 
+      rgba(148, 163, 184, 0.90) 100%),
+    radial-gradient(ellipse at 15% 25%, rgba(51, 65, 85, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 20%, rgba(30, 58, 138, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 85%, rgba(15, 23, 42, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(67, 133, 244, 0.15) 0%, transparent 55%),
+    radial-gradient(circle at center, rgba(96, 165, 250, 0.10) 0%, transparent 75%),
+    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 900px 900px, 1100px 1100px, 700px 700px, 800px 800px, 100% 100%, 60px 60px, 60px 60px;
+  /* Add subtle animation to the background texture */
+  animation: subtleBackgroundMove 60s ease-in-out infinite;
+}
+
+/* Base shape styles */
+.fixed-background .shape {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.22;
+  filter: blur(16px);
+  animation: float 45s ease-in-out infinite;
+  background: radial-gradient(circle, 
+    rgba(51, 65, 85, 0.45) 0%, 
+    rgba(67, 133, 244, 0.35) 35%, 
+    rgba(96, 165, 250, 0.30) 70%, 
+    rgba(148, 163, 184, 0.15) 90%, 
+    transparent 100%);
+  box-shadow: 
+    0 12px 40px rgba(51, 65, 85, 0.22),
+    inset 0 4px 0 rgba(255, 255, 255, 0.5),
+    0 0 80px rgba(67, 133, 244, 0.18),
+    0 0 120px rgba(96, 165, 250, 0.12),
+    0 0 180px rgba(148, 163, 184, 0.08);
+  transition: all 0.3s ease;
+  /* Add depth with 3D transform */
+  transform-style: preserve-3d;
+  /* Add subtle glow effect */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  /* Add subtle border effect with corporate colors */
+  border: 1px solid rgba(226, 232, 240, 0.25);
+  /* Add subtle gradient border */
+  background-clip: padding-box;
+}
+
+/* Shape sizes */
+.shape.large {
+  width: 500px;
+  height: 500px;
+}
+
+.shape.medium {
+  width: 250px;
+  height: 250px;
+}
+
+.shape.small {
+  width: 100px;
+  height: 100px;
+}
+
+/* Shape positions and delays */
+.shape.large.circle {
+  top: -200px;
+  left: -100px;
+  animation-delay: 0s;
+  background: radial-gradient(circle, 
+    rgba(51, 65, 85, 0.35) 0%, 
+    rgba(67, 133, 244, 0.25) 50%, 
+    rgba(96, 165, 250, 0.15) 70%, 
+    transparent 100%);
+  box-shadow: 0 12px 40px rgba(51, 65, 85, 0.25);
+}
+
+.shape.large.rectangle {
+  bottom: -150px;
+  right: -100px;
+  width: 400px;
+  height: 300px;
+  border-radius: 30px;
+  animation-delay: 12s;
+  background: radial-gradient(circle at 30% 40%, 
+    rgba(67, 133, 244, 0.4) 0%, 
+    rgba(51, 65, 85, 0.2) 50%, 
+    rgba(96, 165, 250, 0.12) 70%, 
+    transparent 100%);
+  box-shadow: 0 12px 40px rgba(67, 133, 244, 0.25);
+}
+
+.shape.large.hexagon {
+  top: 60%;
+  left: 10%;
+  width: 450px;
+  height: 350px;
+  animation-delay: 8s;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: radial-gradient(circle, 
+    rgba(15, 23, 42, 0.35) 0%, 
+    rgba(51, 65, 85, 0.25) 50%, 
+    rgba(67, 133, 244, 0.15) 70%, 
+    transparent 100%);
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.2);
+}
+
+.shape.large.ellipse {
+  top: 30%;
+  left: 70%;
+  width: 600px;
+  height: 400px;
+  border-radius: 50%;
+  animation-delay: 6s;
+  background: radial-gradient(circle, 
+    rgba(30, 58, 138, 0.3) 0%, 
+    rgba(67, 133, 244, 0.2) 50%, 
+    rgba(96, 165, 250, 0.15) 70%, 
+    transparent 100%);
+  box-shadow: 0 12px 40px rgba(30, 58, 138, 0.2);
+}
+
+.shape.medium.circle {
+  top: 20%;
+  right: 15%;
+  animation-delay: 4s;
+  background: radial-gradient(circle, 
+    rgba(51, 65, 85, 0.3) 0%, 
+    rgba(67, 133, 244, 0.2) 50%, 
+    transparent 100%);
+  box-shadow: 0 10px 30px rgba(51, 65, 85, 0.2);
+}
+
+.shape.medium.triangle {
+  top: 70%;
+  right: 25%;
+  animation-delay: 16s;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  background: radial-gradient(circle, 
+    rgba(30, 58, 138, 0.25) 0%, 
+    rgba(67, 133, 244, 0.18) 50%, 
+    transparent 100%);
+  box-shadow: 0 10px 30px rgba(30, 58, 138, 0.18);
+}
+
+.shape.medium.diamond {
+  top: 40%;
+  left: 5%;
+  animation-delay: 22s;
+  transform: rotate(45deg);
+  background: radial-gradient(circle, 
+    rgba(16, 185, 129, 0.3) 0%, 
+    rgba(59, 130, 246, 0.15) 50%, 
+    transparent 100%);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+}
+
+.shape.medium.rectangle {
+  bottom: 30%;
+  left: 70%;
+  width: 200px;
+  height: 280px;
+  border-radius: 20px;
+  animation-delay: 26s;
+  background: radial-gradient(circle at 20% 30%, 
+    rgba(59, 130, 246, 0.35) 0%, 
+    rgba(14, 165, 233, 0.15) 50%, 
+    transparent 100%);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.18);
+}
+
+.shape.medium.pentagon {
+  top: 60%;
+  left: 20%;
+  animation-delay: 10s;
+  clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+  background: radial-gradient(circle, 
+    rgba(139, 92, 246, 0.35) 0%, 
+    rgba(59, 130, 246, 0.15) 50%, 
+    transparent 100%);
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.2);
+}
+
+.shape.small.circle {
+  top: 10%;
+  left: 40%;
+  animation-delay: 2s;
+  background: radial-gradient(circle, 
+    rgba(59, 130, 246, 0.4) 0%, 
+    rgba(14, 165, 233, 0.2) 50%, 
+    transparent 100%);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+}
+
+.shape.small.triangle {
+  top: 50%;
+  right: 10%;
+  animation-delay: 18s;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  background: radial-gradient(circle, 
+    rgba(14, 165, 233, 0.35) 0%, 
+    rgba(16, 185, 129, 0.15) 50%, 
+    transparent 100%);
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.2);
+}
+
+.shape.small.hexagon {
+  bottom: 15%;
+  left: 30%;
+  animation-delay: 10s;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: radial-gradient(circle, 
+    rgba(16, 185, 129, 0.35) 0%, 
+    rgba(59, 130, 246, 0.15) 50%, 
+    transparent 100%);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.2);
+}
+
+.shape.small.diamond {
+  top: 30%;
+  right: 40%;
+  animation-delay: 6s;
+  transform: rotate(45deg);
+  background: radial-gradient(circle, 
+    rgba(59, 130, 246, 0.4) 0%, 
+    rgba(139, 92, 246, 0.15) 50%, 
+    transparent 100%);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.2);
+}
+
+.shape.small.rectangle {
+  bottom: 50%;
+  left: 60%;
+  width: 80px;
+  height: 120px;
+  border-radius: 12px;
+  animation-delay: 14s;
+  background: radial-gradient(circle at 30% 20%, 
+    rgba(139, 92, 246, 0.35) 0%, 
+    rgba(59, 130, 246, 0.15) 50%, 
+    transparent 100%);
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.2);
+}
+
+.shape.small.star {
+  top: 20%;
+  left: 70%;
+  animation-delay: 16s;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  background: radial-gradient(circle, 
+    rgba(14, 165, 233, 0.4) 0%, 
+    rgba(139, 92, 246, 0.2) 50%, 
+    transparent 100%);
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+}
+
+/* Floating particles */
+.particle {
+  position: absolute;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.9) 0%, rgba(99, 102, 241, 0.5) 50%, transparent 100%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float 12s ease-in-out infinite;
+}
+
+/* Light particles */
+.light-particle {
+  position: absolute;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(167, 139, 250, 0.6) 50%, transparent 100%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float 15s ease-in-out infinite;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+}
+
+/* Subtle grid overlay */
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(167, 139, 250, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167, 139, 250, 0.08) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.7;
+  animation: gridFloat 30s ease-in-out infinite;
+}
+
+/* Grid floating animation */
+@keyframes gridFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-10px) scale(1.02);
+    opacity: 0.5;
+  }
+}
+
+/* Subtle background movement animation */
+@keyframes subtleBackgroundMove {
+  0%, 100% {
+    transform: translateX(0) translateY(0);
+    background-position: center, top left, top right, bottom left, bottom right, center, 0 0, 0 0;
+  }
+  25% {
+    transform: translateX(-2px) translateY(-1px);
+    background-position: center, top left -5px, top right +5px, bottom left -5px, bottom right +5px, center, 0 0, 0 0;
+  }
+  50% {
+    transform: translateX(0) translateY(-2px);
+    background-position: center, top left -10px, top right +10px, bottom left -10px, bottom right +10px, center, 0 0, 0 0;
+  }
+  75% {
+    transform: translateX(2px) translateY(-1px);
+    background-position: center, top left -5px, top right +5px, bottom left -5px, bottom right +5px, center, 0 0, 0 0;
+  }
+}
+
+/* Abstract gradient blobs */
+.abstract-blobs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.15;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  animation: float 20s ease-in-out infinite;
+  background: linear-gradient(45deg, 
+    rgba(59, 130, 246, 0.6) 0%, 
+    rgba(14, 165, 233, 0.4) 35%, 
+    rgba(16, 185, 129, 0.3) 70%, 
+    transparent 100%);
+}
+
+.blob-1 {
+  width: 700px;
+  height: 700px;
+  top: -350px;
+  left: -350px;
+  background: linear-gradient(45deg, 
+    rgba(59, 130, 246, 0.7) 0%, 
+    rgba(14, 165, 233, 0.5) 40%, 
+    rgba(16, 185, 129, 0.4) 70%, 
+    transparent 100%);
+  animation-delay: 0s;
+  box-shadow: 0 0 100px rgba(59, 130, 246, 0.2);
+}
+
+.blob-2 {
+  width: 600px;
+  height: 600px;
+  bottom: -300px;
+  right: -300px;
+  background: linear-gradient(135deg, 
+    rgba(14, 165, 233, 0.7) 0%, 
+    rgba(59, 130, 246, 0.5) 40%, 
+    rgba(16, 185, 129, 0.4) 70%, 
+    transparent 100%);
+  animation-delay: 8s;
+  box-shadow: 0 0 100px rgba(14, 165, 233, 0.2);
+}
+
+.blob-3 {
+  width: 500px;
+  height: 500px;
+  top: 50%;
+  right: 10%;
+  background: linear-gradient(225deg, 
+    rgba(16, 185, 129, 0.6) 0%, 
+    rgba(14, 165, 233, 0.4) 40%, 
+    rgba(59, 130, 246, 0.3) 70%, 
+    transparent 100%);
+  animation-delay: 14s;
+  box-shadow: 0 0 80px rgba(16, 185, 129, 0.2);
+}
+
+.blob-4 {
+  width: 400px;
+  height: 400px;
+  bottom: 10%;
+  left: 20%;
+  background: linear-gradient(315deg, 
+    rgba(139, 92, 246, 0.5) 0%, 
+    rgba(59, 130, 246, 0.3) 40%, 
+    rgba(14, 165, 233, 0.2) 70%, 
+    transparent 100%);
+  animation-delay: 2s;
+  box-shadow: 0 0 60px rgba(139, 92, 246, 0.15);
+}
+
+/* Light rays effect */
+.light-rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.3;
+}
+
+.ray {
+  position: absolute;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: rayMove 25s ease-in-out infinite;
+}
+
+.ray-1 {
+  left: 20%;
+  animation-delay: 0s;
+  transform: rotate(5deg);
+}
+
+.ray-2 {
+  left: 40%;
+  animation-delay: 8s;
+  transform: rotate(-3deg);
+}
+
+.ray-3 {
+  left: 60%;
+  animation-delay: 15s;
+  transform: rotate(7deg);
+}
+
+/* Ray movement animation */
+@keyframes rayMove {
+  0%, 100% {
+    transform: translateY(-100%) rotate(5deg) scaleY(0);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(0%) rotate(5deg) scaleY(1);
+    opacity: 0.5;
+  }
+}
+
+/* Enhanced float animation with rotation and depth */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) rotate(0deg) translateZ(0px) scale(1);
+    opacity: 0.18;
+  }
+  20% {
+    transform: translateY(-80px) translateX(40px) rotate(20deg) translateZ(25px) scale(1.05);
+    opacity: 0.25;
+  }
+  40% {
+    transform: translateY(-130px) translateX(-50px) rotate(45deg) translateZ(40px) scale(1.1);
+    opacity: 0.22;
+  }
+  60% {
+    transform: translateY(-90px) translateX(30px) rotate(25deg) translateZ(30px) scale(1.05);
+    opacity: 0.24;
+  }
+  80% {
+    transform: translateY(-50px) translateX(-20px) rotate(10deg) translateZ(15px) scale(0.95);
+    opacity: 0.20;
+  }
+}
+
+/* Content scroller */
+.content-scroller {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  height: 100vh;
+  width: 100%;
+}
+
+.content-page {
+  scroll-snap-align: start;
+  min-width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px) {
+  .content-card {
+    min-height: 75vh;
+    max-width: 48rem;
+    padding: 3rem;
+  }
+}
+
+/* Service grid */
+.service-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  width: 100%;
+  max-width: 24rem;
+  margin: 1rem auto 0;
+}
+
+/* Responsive service grid */
+@media (min-width: 480px) {
+  .service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Brand circle */
+.brand-circle {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  color: white;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4), 0 3px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  margin: 0 auto;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  /* 确保内容完全居中 */
+  padding: 0;
+  border: none;
+  box-sizing: border-box;
+  /* 增强视觉效果 */
+  background-size: 200% 200%;
+  animation: gradientShift 4s ease-in-out infinite;
+}
+
+/* Gradient shift animation */
+@keyframes gradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Ensure icon inside brand circle is properly centered */
+.brand-circle > * {
+  position: relative;
+  z-index: 1;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block;
+  object-fit: contain;
+  max-width: 65%;
+  max-height: 65%;
+}
+
+/* Responsive brand circle */
+@media (max-width: 480px) {
+  .brand-circle {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+}
+
+/* List item text optimization */
+.list-item {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.brand-circle:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+}
+
+/* Global voice control button */
+.global-voice-button {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  padding: 0.875rem;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.45), 0 3px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  position: fixed !important;
+  bottom: 2rem !important;
+  right: 2rem !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 1000 !important;
+  overflow: hidden;
+  /* Ensure this overrides any other positioning */
+  margin: 0 !important;
+  transform: none !important;
+}
+
+.global-voice-button:hover {
+  transform: scale(1.15) rotate(5deg);
+  box-shadow: 0 12px 32px rgba(59, 130, 246, 0.6), 0 6px 16px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+}
+
+.global-voice-button:active {
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3), 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.global-voice-button:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.5);
+  outline-offset: 2px;
+}
+
+
+
+/* Responsive fixed buttons */
+@media (max-width: 480px) {
+  .brand-circle {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.5rem;
+  }
+  
+  .global-voice-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.75rem;
+    bottom: 1.5rem !important;
+    right: 1.5rem !important;
+    left: auto !important;
+    top: auto !important;
+    /* Even stronger overrides for mobile */
+    position: fixed !important;
+    z-index: 1000 !important;
+    transform: none !important;
+  }
+}
+
+/* Additional safeguard for all screen sizes */
+@media (min-width: 481px) {
+  .global-voice-button {
+    bottom: 2rem !important;
+    right: 2rem !important;
+    left: auto !important;
+    top: auto !important;
+    position: fixed !important;
+    z-index: 1000 !important;
+    transform: none !important;
+  }
+}
