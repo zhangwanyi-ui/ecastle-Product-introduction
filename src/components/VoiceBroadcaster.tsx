@@ -59,15 +59,19 @@ const VoiceBroadcaster = ({ children, title, content }: VoiceBroadcasterProps) =
   }
 
   useEffect(() => {
+    console.log('[VoiceBroadcaster] IntersectionObserver effect initialized')
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach(entry => {
+          console.log('[VoiceBroadcaster] IntersectionObserver callback, isIntersecting:', entry.isIntersecting)
           if (entry.isIntersecting) {
             setIsVisible(true)
             if (!isPlaying) {
+              console.log('[VoiceBroadcaster] Element is visible, calling speakContent')
               speakContent()
             }
           } else {
+            console.log('[VoiceBroadcaster] Element is not visible, calling stopSpeech')
             setIsVisible(false)
             stopSpeech()
           }

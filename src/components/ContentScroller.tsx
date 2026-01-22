@@ -1,64 +1,44 @@
-import React, { useRef, useEffect } from 'react'
+import React, { useRef, useEffect, useState } from 'react'
 
 interface ContentScrollerProps {
   children: React.ReactNode
   activePage: number
   setActivePage: (page: number) => void
+  isAutoPaused: boolean
+  setIsAutoPaused: (isPaused: boolean) => void
+  isManualMode: boolean
+  setIsManualMode: (isManual: boolean) => void
 }
 
 const ContentScroller: React.FC<ContentScrollerProps> = ({ 
   children, 
   activePage, 
-  setActivePage 
+  setActivePage,
+  isAutoPaused,
+  setIsAutoPaused,
+  isManualMode,
+  setIsManualMode
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null)
   const totalPages = React.Children.count(children)
-
-  // Define voice content for each page
-  const voiceContent = [
-    { 
-      title: '品牌标语', 
-      content: '陆融通达，你身边的IT服务专家。专注IT服务，助力业务创新。' 
-    },
-    { 
-      title: '认识我们', 
-      content: '我们是一家专业化的IT服务企业，长期致力于将前沿技术成果转化为你的业务创新动力。拥有20余年从业经验，始终专注于技术实践，在政企、医疗、教育领域积累了丰富案例，服务合同收入占比显著。' 
-    },
-    { 
-      title: '服务模式', 
-      content: '你身边的多面手。欢迎加入我们的360度服务计划。多专业融合的独特能力，让你的IT服务运营事务由繁到简。随时响应技术事务，充当项目落地的技术接口，完成常态化工程的可靠交付，辅助持续规划的有效性。' 
-    },
-    { 
-      title: '可信赖的交付能力', 
-      content: '别人做专，我们做全。紧随技术前沿和长期实践积累，是我们兑现客户项目预期的底气。拥有多专业融合的服务团队，工程交付的全过程保障能力，项目评审与安全合规经验，以及与主流厂商的深度合作。' 
-    },
-    { 
-      title: '专业运维服务方案', 
-      content: '确保数据中心的稳定运行和安全合规，我们的服务更专业。包括应用性能优化，安全运维管理，复杂事件响应，重大活动保障。' 
-    },
-    { 
-      title: '软件外包服务方案', 
-      content: '聚焦数据资产、移动应用、人工智能等复杂技术体系，提供高效外包支持。包括硬件加速，AI算法应用，异构语言融合，海量数据处理。' 
-    },
-    { 
-      title: '业务一体化平台', 
-      content: '自主知识产权的共享协同平台，助力企业实现数字化运营升级。包括多场景协作空间，数据驱动的流程再造，团队协同在线互动，多终端随时接入。' 
-    },
-    { 
-      title: '日常工程服务方案', 
-      content: '匹配业务特点与工作习惯，快速响应业务变化和工程变更需求。包括智能楼宇，数字园区，企业网络建设，安防监控。' 
-    }
-  ]
+  
+  // Auto-scroll state
+  const autoScrollIntervalRef = useRef<NodeJS.Timeout | null>(null)
 
   const scrollToPage = (index: number) => {
     if (!scrollRef.current) return
     const container = scrollRef.current
     const pageWidth = container.clientWidth
+    const totalPages = React.Children.count(children)
+    
+    // Implement loop pagination
+    const normalizedIndex = index < 0 ? totalPages - 1 : index >= totalPages ? 0 : index
+    
     container.scrollTo({
-      left: pageWidth * index,
+      left: pageWidth * normalizedIndex,
       behavior: 'smooth'
     })
-    setActivePage(index)
+    setActivePage(normalizedIndex)
   }
 
   const handleScroll = () => {
@@ -88,9 +68,93 @@ const ContentScroller: React.FC<ContentScrollerProps> = ({
     container.addEventListener('scroll', handleScroll)
     return () => container.removeEventListener('scroll', handleScroll)
   }, [])
+  
+  // Handle speech end event for auto-scrolling
+  const handleSpeechEnd = () => {
+    // Auto-scroll to next page only if in auto mode and not paused
+    if (!isManualMode && !isAutoPaused) {
+      scrollToPage(activePage + 1)
+    }
+  }
+  
+  // Toggle auto-scroll pause/resume
+  const toggleAutoPause = () => {
+    setIsAutoPaused(!isAutoPaused)
+  }
+  
+  // Toggle manual/auto mode
+  const toggleManualMode = () => {
+    setIsManualMode(!isManualMode)
+    // If switching to auto mode, start auto-scroll
+    if (isManualMode) {
+      setIsAutoPaused(false)
+    }
+  }
 
   return (
     <div className="relative">
+      {/* Top control buttons - Status and auto-scroll */}
+      <div className="top-controls-container">
+        {/* Company name */}
+        <div className="company-name">
+          陆融通达
+        </div>
+        
+        <div className="top-controls-row">
+          {/* Status indicator */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: 'rgba(255, 255, 255, 0.9)', backdropFilter: 'blur(15px)', padding: '0.625rem 1.25rem', borderRadius: '2rem', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)', whiteSpace: 'nowrap', border: '1px solid rgba(0, 0, 0, 0.1)', marginRight: '1rem', zIndex: 1000 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 600, color: '#1e3a8a' }}>
+              <div style={{ width: '0.75rem', height: '0.75rem', borderRadius: '50%', transition: 'all 0.3s ease', position: 'relative', background: isManualMode ? '#f59e0b' : (isAutoPaused ? '#f44336' : '#4caf50'), boxShadow: isManualMode ? '0 0 8px rgba(245, 158, 11, 0.5)' : (isAutoPaused ? '0 0 8px rgba(244, 67, 54, 0.5)' : '0 0 8px rgba(76, 175, 80, 0.5)'), animation: !isManualMode && !isAutoPaused ? 'pulse 2s ease-in-out infinite' : 'none' }}></div>
+              <span style={{ color: isManualMode ? '#d97706' : (isAutoPaused ? '#dc2626' : '#16a34a') }}>
+                {isManualMode ? '手动翻页' : (isAutoPaused ? '自动暂停' : '自动翻页')}
+              </span>
+            </div>
+          </div>
+          
+          {/* Auto-scroll control buttons */}
+          <div className="auto-scroll-controls">
+            <button
+                onClick={toggleAutoPause}
+                className={`control-btn ${isAutoPaused ? 'active' : ''}`}
+                aria-label={isAutoPaused ? '继续自动翻页' : '暂停自动翻页'}
+              >
+                {isAutoPaused ? '继续自动翻页' : '暂停自动翻页'}
+              </button>
+              
+              <button
+                onClick={toggleManualMode}
+                className={`control-btn ${isManualMode ? 'active' : ''}`}
+                aria-label={isManualMode ? '切换到自动模式' : '切换到手动模式'}
+              >
+                {isManualMode ? '自动翻页' : '手动翻页'}
+              </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Middle control buttons - Arrow buttons */}
+      <div className="middle-controls-container">
+        <div className="arrow-buttons-container">
+          {/* Left arrow button */}
+          <button 
+            onClick={() => scrollToPage(activePage - 1)}
+            className="arrow-button middle"
+            aria-label="Previous page"
+          >
+            ←
+          </button>
+          
+          {/* Right arrow button */}
+          <button 
+            onClick={() => scrollToPage(activePage + 1)}
+            className="arrow-button middle"
+            aria-label="Next page"
+          >
+            →
+          </button>
+        </div>
+      </div>
+      
       {/* Scroll container */}
       <div 
         ref={scrollRef}
@@ -108,24 +172,19 @@ const ContentScroller: React.FC<ContentScrollerProps> = ({
         ))}
       </div>
       
-      {/* Left arrow button */}
-      <button 
-        onClick={() => scrollToPage(Math.max(0, activePage - 1))}
-        className="arrow-button left"
-        aria-label="Previous page"
-      >
-        ←
-      </button>
-      
-      {/* Right arrow button */}
-      <button 
-        onClick={() => scrollToPage(Math.min(totalPages - 1, activePage + 1))}
-        className="arrow-button right"
-        aria-label="Next page"
-      >
-        →
-      </button>
-      
+      {/* Page dots indicator - Bottom placement */}
+      <div className="page-dots-bottom">
+        <div className="page-dots-container">
+          {Array.from({ length: totalPages }).map((_, index) => (
+            <button
+              key={index}
+              className={`page-dot ${index === activePage ? 'active' : ''}`}
+              onClick={() => scrollToPage(index)}
+              aria-label={`Go to page ${index + 1}`}
+            ></button>
+          ))}
+        </div>
+      </div>
 
     </div>
   )

@@ -266,3 +266,39 @@ export const PauseIcon: React.FC<IconProps> = ({ size = 24, color = '#3b82f6', c
     <rect x="14" y="4" width="4" height="16" />
   </svg>
 )
+
+export const RewindIcon: React.FC<IconProps> = ({ size = 24, color = '#3b82f6', className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <polygon points="11 19 2 12 11 5 11 19" />
+    <polygon points="22 19 13 12 22 5 22 19" />
+  </svg>
+)
+
+export const ForwardIcon: React.FC<IconProps> = ({ size = 24, color = '#3b82f6', className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <polygon points="13 5 22 12 13 19 13 5" />
+    <polygon points="2 5 11 12 2 19 2 5" />
+  </svg>
+)
+
+export const StopIcon: React.FC<IconProps> = ({ size = 24, color = '#3b82f6', className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <rect x="6" y="6" width="12" height="12" />
+  </svg>
+)
+
+export const SkipBackIcon: React.FC<IconProps> = ({ size = 24, color = '#3b82f6', className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2z" />
+    <path d="M9 12l1.5 1.5L12 12l1.5 1.5L15 12" />
+    <path d="M6 16h4v-4H6v4z" />
+  </svg>
+)
+
+export const SkipForwardIcon: React.FC<IconProps> = ({ size = 24, color = '#3b82f6', className = '' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2z" />
+    <path d="M15 12l-1.5 1.5L12 12l-1.5 1.5L9 12" />
+    <path d="M14 16h4v-4h-4v4z" />
+  </svg>
+)

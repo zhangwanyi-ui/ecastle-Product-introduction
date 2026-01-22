@@ -1,6 +1,6 @@
 import ContentCard from './ContentCard'
 import ListItem from './ListItem'
-import { RefreshIcon } from './Icons'
+import { RefreshIcon, PhoneIcon, PlugIcon, PackageIcon, CalendarIcon } from './Icons'
 
 const ServiceMode = () => {
   return (
@@ -16,10 +16,10 @@ const ServiceMode = () => {
       </p>
 
       <div className="list-container">
-        <ListItem text="随时响应技术事务" showIcon={false} />
-        <ListItem text="充当项目落地的技术接口" showIcon={false} />
-        <ListItem text="完成常态化工程的可靠交付" showIcon={false} />
-        <ListItem text="辅助持续规划的有效性" showIcon={false} />
+        <ListItem text="随时响应技术事务" icon={<PhoneIcon size={20} color="#3b82f6" />} />
+        <ListItem text="充当项目落地的技术接口" icon={<PlugIcon size={20} color="#3b82f6" />} />
+        <ListItem text="完成常态化工程的可靠交付" icon={<PackageIcon size={20} color="#3b82f6" />} />
+        <ListItem text="辅助持续规划的有效性" icon={<CalendarIcon size={20} color="#3b82f6" />} />
       </div>
     </ContentCard>
   )

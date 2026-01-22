@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手机端控制页面</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 重置与基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            max-width: 100%;
+        }
+        
+        /* 顶部导航栏 - 控制自动翻页 */
+        .header {
+            background: linear-gradient(135deg, #4a6fa5, #2e4a76);
+            color: white;
+            padding: 15px 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            position: relative;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 0 5px;
+        }
+        
+        .logo-icon {
+            font-size: 24px;
+            margin-right: 10px;
+            color: #ffcc00;
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        
+        /* 内容区域 */
+        .content {
+            flex: 1;
+            padding: 20px 15px;
+            overflow-y: auto;
+            background-color: #fff;
+            position: relative;
+        }
+        
+        .page-info {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2e4a76;
+            margin-bottom: 8px;
+        }
+        
+        .page-subtitle {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        .content-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #444;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        /* 底部导航栏 - 控制语音播报 */
+        .footer {
+            background: linear-gradient(135deg, #2e4a76, #1a2f4d);
+            color: white;
+            padding: 15px 10px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            position: relative;
+        }
+        
+        .voice-controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        
+        /* 通用按钮样式 */
+        .control-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            padding: 12px 5px;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 65px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .control-btn i {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+        
+        .control-btn span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .control-btn:hover, .control-btn:active {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+        
+        .control-btn.active {
+            background: rgba(255, 204, 0, 0.25);
+            color: #ffcc00;
+        }
+        
+        /* 状态指示器 */
+        .status-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 0 5px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .status-dot.active {
+            background-color: #4caf50;
+            box-shadow: 0 0 6px #4caf50;
+        }
+        
+        .status-dot.inactive {
+            background-color: #f44336;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 360px) {
+            .control-btn {
+                padding: 10px 3px;
+                min-height: 60px;
+            }
+            
+            .control-btn i {
+                font-size: 20px;
+            }
+            
+            .control-btn span {
+                font-size: 11px;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* 页面切换效果 */
+        .page-transition {
+            transition: opacity 0.3s ease;
+        }
+        
+        /* 滚动条样式 */
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .content::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        
+        .content::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* 提示消息 */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 - 控制自动翻页 -->
+    <header class="header">
+        <div class="logo-container">
+            <i class="fas fa-book-open logo-icon"></i>
+            <div class="logo-text">智能阅读控制</div>
+        </div>
+        
+        <div class="control-buttons">
+            <button class="control-btn" id="btn-back" title="后退">
+                <i class="fas fa-step-backward"></i>
+                <span>后退</span>
+            </button>
+            
+            <button class="control-btn" id="btn-pause-auto" title="暂停自动翻页">
+                <i class="fas fa-pause"></i>
+                <span>暂停</span>
+            </button>
+            
+            <button class="control-btn" id="btn-forward" title="前进">
+                <i class="fas fa-step-forward"></i>
+                <span>前进</span>
+            </button>
+            
+            <button class="control-btn" id="btn-manual-mode" title="手动模式">
+                <i class="fas fa-hand-pointer"></i>
+                <span>手动</span>
+            </button>
+        </div>
+        
+        <div class="status-indicator">
+            <div class="status-item">
+                <div class="status-dot active" id="auto-status"></div>
+                <span>自动模式</span>
+            </div>
+            <div class="status-item">
+                <div class="status-dot inactive" id="voice-status"></div>
+                <span>语音关闭</span>
+            </div>
+        </div>
+    </header>
+    
+    <!-- 内容区域 -->
+    <main class="content">
+        <div class="page-info">
+            <h1 class="page-title" id="page-title">当前页面：第 1 页</h1>
+            <p class="page-subtitle">使用顶部按钮控制自动翻页，底部按钮控制语音播报</p>
+        </div>
+        
+        <div class="content-text" id="content-text">
+            <p>欢迎使用智能阅读控制页面。这是一个示例内容区域，用于展示文本内容。</p>
+            <p>您可以使用顶部导航栏的按钮来控制页面自动翻页功能：</p>
+            <ul>
+                <li><strong>后退</strong>：返回到上一页</li>
+                <li><strong>暂停</strong>：暂停/继续自动翻页</li>
+                <li><strong>前进</strong>：跳转到下一页</li>
+                <li><strong>手动</strong>：切换到手动翻页模式</li>
+            </ul>
+            <p>使用底部导航栏的按钮来控制语音播报功能：</p>
+            <ul>
+                <li><strong>后退</strong>：语音后退10秒</li>
+                <li><strong>暂停</strong>：暂停/继续语音播报</li>
+                <li><strong>前进</strong>：语音快进10秒</li>
+                <li><strong>停止</strong>：停止语音播报</li>
+            </ul>
+            <p>页面内容和状态会随着您的操作实时更新。</p>
+        </div>
+    </main>
+    
+    <!-- 底部导航栏 - 控制语音播报 -->
+    <footer class="footer">
+        <div class="voice-controls">
+            <button class="control-btn" id="btn-voice-back" title="语音后退">
+                <i class="fas fa-backward"></i>
+                <span>后退</span>
+            </button>
+            
+            <button class="control-btn" id="btn-voice-pause" title="暂停语音">
+                <i class="fas fa-pause-circle"></i>
+                <span>暂停</span>
+            </button>
+            
+            <button class="control-btn" id="btn-voice-forward" title="语音前进">
+                <i class="fas fa-forward"></i>
+                <span>前进</span>
+            </button>
+            
+            <button class="control-btn" id="btn-voice-stop" title="停止语音">
+                <i class="fas fa-stop-circle"></i>
+                <span>停止</span>
+            </button>
+        </div>
+    </footer>
+    
+    <!-- 提示消息 -->
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        // 状态管理
+        const state = {
+            currentPage: 1,
+            totalPages: 5,
+            isAutoPaused: false,
+            isManualMode: false,
+            isVoicePlaying: false,
+            isVoicePaused: true,
+            autoInterval: null
+        };
+        
+        // DOM元素
+        const pageTitle = document.getElementById('page-title');
+        const contentText = document.getElementById('content-text');
+        const autoStatus = document.getElementById('auto-status');
+        const voiceStatus = document.getElementById('voice-status');
+        const toast = document.getElementById('toast');
+        
+        // 顶部按钮 - 控制自动翻页
+        const btnBack = document.getElementById('btn-back');
+        const btnPauseAuto = document.getElementById('btn-pause-auto');
+        const btnForward = document.getElementById('btn-forward');
+        const btnManualMode = document.getElementById('btn-manual-mode');
+        
+        // 底部按钮 - 控制语音播报
+        const btnVoiceBack = document.getElementById('btn-voice-back');
+        const btnVoicePause = document.getElementById('btn-voice-pause');
+        const btnVoiceForward = document.getElementById('btn-voice-forward');
+        const btnVoiceStop = document.getElementById('btn-voice-stop');
+        
+        // 页面内容示例
+        const pageContents = [
+            "欢迎使用智能阅读控制页面。这是一个示例内容区域，用于展示文本内容。",
+            "这是第二页的内容。自动翻页功能可以让您无需手动操作即可连续阅读。",
+            "第三页内容展示。您可以通过顶部按钮随时控制翻页的暂停与继续。",
+            "第四页内容。语音播报功能可以将文本内容转换为语音，方便多场景使用。",
+            "最后一页内容。感谢使用智能阅读控制系统，希望您有良好的使用体验。"
+        ];
+        
+        // 初始化
+        function init() {
+            updatePageContent();
+            setupEventListeners();
+            startAutoFlip();
+            showToast("系统已就绪，自动翻页已启动");
+        }
+        
+        // 设置事件监听
+        function setupEventListeners() {
+            // 顶部按钮事件
+            btnBack.addEventListener('click', goBack);
+            btnPauseAuto.addEventListener('click', toggleAutoPause);
+            btnForward.addEventListener('click', goForward);
+            btnManualMode.addEventListener('click', toggleManualMode);
+            
+            // 底部按钮事件
+            btnVoiceBack.addEventListener('click', voiceBack);
+            btnVoicePause.addEventListener('click', toggleVoicePause);
+            btnVoiceForward.addEventListener('click', voiceForward);
+            btnVoiceStop.addEventListener('click', stopVoice);
+            
+            // 添加触摸反馈
+            const allButtons = document.querySelectorAll('.control-btn');
+            allButtons.forEach(btn => {
+                btn.addEventListener('touchstart', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+                
+                btn.addEventListener('touchend', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+            });
+        }
+        
+        // 更新页面内容
+        function updatePageContent() {
+            pageTitle.textContent = `当前页面：第 ${state.currentPage} 页 / 共 ${state.totalPages} 页`;
+            
+            // 更新内容文本
+            const contentIndex = Math.min(state.currentPage - 1, pageContents.length - 1);
+            contentText.innerHTML = `<p>${pageContents[contentIndex]}</p>`;
+            
+            // 添加页面切换效果
+            contentText.classList.add('page-transition');
+            setTimeout(() => {
+                contentText.classList.remove('page-transition');
+            }, 300);
+        }
+        
+        // 开始自动翻页
+        function startAutoFlip() {
+            if (state.autoInterval) {
+                clearInterval(state.autoInterval);
+            }
+            
+            state.autoInterval = setInterval(() => {
+                if (!state.isAutoPaused && !state.isManualMode) {
+                    goForward();
+                }
+            }, 5000); // 5秒自动翻页
+            
+            autoStatus.classList.remove('inactive');
+            autoStatus.classList.add('active');
+            autoStatus.parentElement.querySelector('span').textContent = '自动模式';
+        }
+        
+        // 停止自动翻页
+        function stopAutoFlip() {
+            if (state.autoInterval) {
+                clearInterval(state.autoInterval);
+                state.autoInterval = null;
+            }
+            
+            autoStatus.classList.remove('active');
+            autoStatus.classList.add('inactive');
+            autoStatus.parentElement.querySelector('span').textContent = '自动关闭';
+        }
+        
+        // 后退一页
+        function goBack() {
+            if (state.currentPage > 1) {
+                state.currentPage--;
+                updatePageContent();
+                showToast(`已切换到第 ${state.currentPage} 页`);
+            } else {
+                showToast("已经是第一页了");
+            }
+        }
+        
+        // 前进一页
+        function goForward() {
+            if (state.currentPage < state.totalPages) {
+                state.currentPage++;
+                updatePageContent();
+                showToast(`已切换到第 ${state.currentPage} 页`);
+            } else {
+                showToast("已经是最后一页了");
+                // 循环到第一页
+                state.currentPage = 1;
+                updatePageContent();
+            }
+        }
+        
+        // 切换自动暂停状态
+        function toggleAutoPause() {
+            state.isAutoPaused = !state.isAutoPaused;
+            
+            const icon = btnPauseAuto.querySelector('i');
+            const text = btnPauseAuto.querySelector('span');
+            
+            if (state.isAutoPaused) {
+                icon.className = 'fas fa-play';
+                text.textContent = '继续';
+                showToast("自动翻页已暂停");
+            } else {
+                icon.className = 'fas fa-pause';
+                text.textContent = '暂停';
+                showToast("自动翻页已继续");
+            }
+        }
+        
+        // 切换手动模式
+        function toggleManualMode() {
+            state.isManualMode = !state.isManualMode;
+            
+            const icon = btnManualMode.querySelector('i');
+            const text = btnManualMode.querySelector('span');
+            
+            if (state.isManualMode) {
+                icon.className = 'fas fa-redo';
+                text.textContent = '自动';
+                showToast("已切换到手动模式");
+                state.isAutoPaused = true;
+                btnPauseAuto.querySelector('i').className = 'fas fa-play';
+                btnPauseAuto.querySelector('span').textContent = '继续';
+            } else {
+                icon.className = 'fas fa-hand-pointer';
+                text.textContent = '手动';
+                showToast("已切换到自动模式");
+                state.isAutoPaused = false;
+                btnPauseAuto.querySelector('i').className = 'fas fa-pause';
+                btnPauseAuto.querySelector('span').textContent = '暂停';
+            }
+        }
+        
+        // 语音后退
+        function voiceBack() {
+            showToast("语音后退 10 秒");
+            
+            // 视觉反馈
+            btnVoiceBack.classList.add('pulse-animation');
+            setTimeout(() => {
+                btnVoiceBack.classList.remove('pulse-animation');
+            }, 1000);
+        }
+        
+        // 切换语音暂停状态
+        function toggleVoicePause() {
+            state.isVoicePaused = !state.isVoicePaused;
+            
+            const icon = btnVoicePause.querySelector('i');
+            const text = btnVoicePause.querySelector('span');
+            
+            if (state.isVoicePaused) {
+                icon.className = 'fas fa-play-circle';
+                text.textContent = '播放';
+                voiceStatus.classList.remove('active');
+                voiceStatus.classList.add('inactive');
+                voiceStatus.parentElement.querySelector('span').textContent = '语音关闭';
+                showToast("语音已暂停");
+            } else {
+                icon.className = 'fas fa-pause-circle';
+                text.textContent = '暂停';
+                voiceStatus.classList.remove('inactive');
+                voiceStatus.classList.add('active');
+                voiceStatus.parentElement.querySelector('span').textContent = '语音播放';
+                showToast("语音播放中");
+            }
+            
+            state.isVoicePlaying = !state.isVoicePaused;
+        }
+        
+        // 语音前进
+        function voiceForward() {
+            showToast("语音前进 10 秒");
+            
+            // 视觉反馈
+            btnVoiceForward.classList.add('pulse-animation');
+            setTimeout(() => {
+                btnVoiceForward.classList.remove('pulse-animation');
+            }, 1000);
+        }
+        
+        // 停止语音
+        function stopVoice() {
+            state.isVoicePlaying = false;
+            state.isVoicePaused = true;
+            
+            const icon = btnVoicePause.querySelector('i');
+            const text = btnVoicePause.querySelector('span');
+            icon.className = 'fas fa-play-circle';
+            text.textContent = '播放';
+            
+            voiceStatus.classList.remove('active');
+            voiceStatus.classList.add('inactive');
+            voiceStatus.parentElement.querySelector('span').textContent = '语音关闭';
+            
+            showToast("语音已停止");
+            
+            // 视觉反馈
+            btnVoiceStop.classList.add('pulse-animation');
+            setTimeout(() => {
+                btnVoiceStop.classList.remove('pulse-animation');
+            }, 1000);
+        }
+        
+        // 显示提示消息
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

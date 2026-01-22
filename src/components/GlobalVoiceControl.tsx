@@ -6,22 +6,24 @@ interface GlobalVoiceControlProps {
 
 const GlobalVoiceControl: React.FC<GlobalVoiceControlProps> = ({ activePage }) => {
   const [isPlaying, setIsPlaying] = useState(false)
+  const [speakingContent, setSpeakingContent] = useState<number>(-1)
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null)
   const isSpeakingRef = useRef(false)
+  const isManualToggleRef = useRef(false)
 
-  // Voice content for each page
+  // Voice content for each page 
   const voiceContent = [
     { 
-      title: '品牌标语', 
-      content: '陆融通达，你身边的IT服务专家。专注IT服务，助力业务创新。' 
+     
+      content: '陆融通达，你身边的 I T 服务专家。专注 I T 服务，助力业务创新。' 
     },
     { 
       title: '认识我们', 
-      content: '我们是一家专业化的IT服务企业，长期致力于将前沿技术成果转化为你的业务创新动力。拥有20余年从业经验，始终专注于技术实践，在政企、医疗、教育领域积累了丰富案例，服务合同收入占比显著。' 
+      content: '我们是一家专业化的 I T 服务企业，长期致力于将前沿技术成果转化为你的业务创新动力。拥有20余年从业经验，始终专注于技术实践，在政企、医疗、教育领域积累了丰富案例，服务合同收入占比显著。' 
     },
     { 
       title: '服务模式', 
-      content: '你身边的多面手。欢迎加入我们的360度服务计划。多专业融合的独特能力，让你的IT服务运营事务由繁到简。随时响应技术事务，充当项目落地的技术接口，完成常态化工程的可靠交付，辅助持续规划的有效性。' 
+      content: '你身边的多面手。欢迎加入我们的360度服务计划。多专业融合的独特能力，让你的 I T 服务运营事务由繁到简。随时响应技术事务，充当项目落地的技术接口，完成常态化工程的可靠交付，辅助持续规划的有效性。' 
     },
     { 
       title: '可信赖的交付能力', 
@@ -46,10 +48,21 @@ const GlobalVoiceControl: React.FC<GlobalVoiceControlProps> = ({ activePage }) =
   ]
 
   const speakContent = () => {
+    console.log('[GlobalVoiceControl] speakContent called, activePage:', activePage, 'speakingContent:', speakingContent)
+    
+    // Prevent speaking the same content multiple times consecutively
+    if (speakingContent === activePage && isSpeakingRef.current) {
+      console.log('[GlobalVoiceControl] Already speaking this content, skipping')
+      return
+    }
+    
     stopSpeech()
     
     const currentContent = voiceContent[activePage]
-    if (!currentContent.title && !currentContent.content) return
+    if (!currentContent.title && !currentContent.content) {
+      console.log('[GlobalVoiceControl] No content for this page')
+      return
+    }
     
     const utterance = new SpeechSynthesisUtterance()
     utterance.lang = 'zh-CN'
@@ -59,14 +72,18 @@ const GlobalVoiceControl: React.FC<GlobalVoiceControlProps> = ({ activePage }) =
     
     // Update isPlaying when speech starts
     utterance.onstart = () => {
+      console.log('[GlobalVoiceControl] Speech started')
       isSpeakingRef.current = true
       setIsPlaying(true)
+      setSpeakingContent(activePage)
     }
     
     // Update isPlaying when speech ends
     utterance.onend = () => {
+      console.log('[GlobalVoiceControl] Speech ended')
       isSpeakingRef.current = false
       setIsPlaying(false)
+      setSpeakingContent(-1)
     }
     
     let text = ''
@@ -78,20 +95,26 @@ const GlobalVoiceControl: React.FC<GlobalVoiceControlProps> = ({ activePage }) =
     }
     
     utterance.text = text
+    console.log('[GlobalVoiceControl] Speaking text:', text)
     speechSynthesis.speak(utterance)
     speechRef.current = utterance
   }
 
   const stopSpeech = () => {
+    console.log('[GlobalVoiceControl] stopSpeech called')
     if (speechRef.current) {
       speechSynthesis.cancel()
       speechRef.current = null
       isSpeakingRef.current = false
       setIsPlaying(false)
+      console.log('[GlobalVoiceControl] Speech stopped')
     }
   }
 
   const togglePlayPause = () => {
+    console.log('[GlobalVoiceControl] togglePlayPause called, current isPlaying:', isPlaying)
+    isManualToggleRef.current = true
+    
     if (isPlaying) {
       stopSpeech()
       setIsPlaying(false)
@@ -103,10 +126,11 @@ const GlobalVoiceControl: React.FC<GlobalVoiceControlProps> = ({ activePage }) =
 
   // Auto-play when activePage changes
   useEffect(() => {
-    if (isPlaying) {
-      speakContent()
-    }
-  }, [activePage, isPlaying])
+    console.log('[GlobalVoiceControl] useEffect triggered by activePage change, activePage:', activePage)
+    // Only speak when page changes, regardless of isPlaying state
+    // This prevents infinite loop caused by isPlaying state change
+    speakContent()
+  }, [activePage])
 
   return (
     <button
