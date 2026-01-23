@@ -29,14 +29,20 @@ audio,
 *[data-audio],
 *[class*="player"]:not(.voice-player-container):not(.voice-player):not(.voice-control-button),
 *[class*="audio"]:not(.voice-player-container):not(.voice-player):not(.voice-control-button),
-*[class*="play"]:not(.voice-player-container):not(.voice-player):not(.voice-control-button),
-*[class*="pause"]:not(.voice-player-container):not(.voice-player):not(.voice-control-button),
-*[id*="player"],
-*[id*="audio"],
-*[id*="play"],
-*[id*="pause"],
+*[class*="play" i]:not(.voice-player-container):not(.voice-player):not(.voice-control-button):not(svg),
+*[class*="pause" i]:not(.voice-player-container):not(.voice-player):not(.voice-control-button):not(svg),
+*[class*="rewind" i]:not(.voice-player-container):not(.voice-player):not(.voice-control-button):not(svg),
+*[class*="forward" i]:not(.voice-player-container):not(.voice-player):not(.voice-control-button):not(svg),
+*[class*="stop" i]:not(.voice-player-container):not(.voice-player):not(.voice-control-button):not(svg),
+*[id*="player" i],
+*[id*="audio" i],
+*[id*="play" i]:not(#voice-player-play),
+*[id*="pause" i]:not(#voice-player-pause),
+*[id*="rewind" i]:not(#voice-player-rewind),
+*[id*="forward" i]:not(#voice-player-forward),
+*[id*="stop" i]:not(#voice-player-stop),
 .background-music-button {
-  /* Hide everything except our explicit buttons */
+  /* Hide everything except our explicit buttons and SVG icons */
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
@@ -101,27 +107,27 @@ audio,
 .content-card {
   position: relative;
   width: min(92%, 28rem);
-  min-height: 70vh;
+  min-height: 40vh;
   height: auto;
-  max-height: 80vh;
-  margin: 8vh auto 8vh;
+  max-height: none;
+  margin: 4vh auto 4vh;
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(15px);
   border-radius: 2rem;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12), 
               0 3px 12px rgba(0, 0, 0, 0.08), 
               0 0 0 1px rgba(0, 0, 0, 0.04);
-  padding: 2.5rem 2rem 3rem;
+  padding: 1.5rem 2rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   text-align: center;
   flex-shrink: 0;
   transition: all 0.3s ease;
   max-width: 96vw;
   box-sizing: border-box;
-  overflow-y: auto;
+  overflow-y: visible;
   z-index: 1;
 }
 
@@ -129,11 +135,11 @@ audio,
 @media (max-width: 480px) {
   .content-card {
     width: min(95%, 24rem);
-    min-height: 65vh;
+    min-height: 45vh;
     height: auto;
-    max-height: 75vh;
-    margin: 10vh auto 6vh;
-    padding: 1.5rem 1.5rem 2rem;
+    max-height: none;
+    margin: 8vh auto 4vh;
+    padding: 1.25rem 1.5rem 1.25rem;
     border-radius: 1.5rem;
   }
 }
@@ -141,10 +147,11 @@ audio,
 @media (min-width: 768px) {
   .content-card {
     width: min(75%, 28rem);
-    min-height: 70vh;
-    height: 70vh;
-    margin: 3vh auto 20vh;
-    padding: 2.5rem 2rem 3rem;
+    min-height: 50vh;
+    height: auto;
+    max-height: none;
+    margin: 2vh auto 15vh;
+    padding: 2rem 2rem 2rem;
   }
 }
 
@@ -162,11 +169,11 @@ audio,
 
 /* Service page heading */
 .content-card h2 {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
   color: #1e3a8a;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.75rem;
   letter-spacing: -0.03em;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   text-align: center;
@@ -175,11 +182,11 @@ audio,
 
 /* Service page description */
 .content-card p {
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.5;
   color: #4b5563;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.75rem;
   letter-spacing: 0.01em;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   max-width: 100%;
@@ -191,21 +198,21 @@ audio,
 .list-container {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
   width: 100%;
   max-width: 32rem;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 0.5rem;
 }
 
 .list-item {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid #93c5fd;
   border-radius: 0.625rem;
-  padding: 0.625rem 0.875rem;
+  padding: 0.5rem 0.75rem;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -254,9 +261,9 @@ audio,
 .service-tag {
   background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
   color: #1e3a8a;
-  padding: 0.875rem 1.75rem;
+  padding: 0.5rem 1rem;
   border-radius: 2rem;
-  font-size: 0.8125rem;
+  font-size: 0.7rem;
   font-weight: 700;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   letter-spacing: 0.06em;
@@ -264,7 +271,7 @@ audio,
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
   border: 1px solid #bfdbfe;
   transition: all 0.3s ease;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
   display: inline-block;
   text-align: center;
   line-height: 1.4;
@@ -958,19 +965,19 @@ audio,
 
 /* Brand circle */
 .brand-circle {
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 3rem;
+  height: 3rem;
   border-radius: 50%;
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   color: white;
   box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4), 0 3px 12px rgba(0, 0, 0, 0.15);
   transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   margin: 0 auto;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
   position: relative;
   overflow: hidden;
   /* 确保内容完全居中 */
@@ -1653,12 +1660,13 @@ audio,
   .content-card {
     min-height: 0;
     height: auto;
-    max-height: calc(100vh - 200px);
+    max-height: none;
     margin: 0.5vh auto 1vh;
-    padding: 1.25rem;
+    padding: 1rem;
     box-sizing: border-box;
     border-radius: 1.5rem;
     width: min(95%, 22rem);
+    overflow-y: visible;
   }
   
   /* Adjust arrow buttons container for mobile */
